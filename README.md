@@ -739,6 +739,22 @@ The container will build on first use and subsequent opens will be fast.
 
 - Docker Desktop
 
+## Terraform and provider versions
+
+This is a reusable module, so `terraform.tf` keeps version constraints rather than exact pins: the root module that calls it chooses the versions. Callers should pin providers to exact versions and commit their own `.terraform.lock.hcl`.
+
+The `.terraform.lock.hcl` files committed in the repository root and in each `examples/*` directory are only used by this repository's own CI. Terraform ignores lock files inside modules, so they don't affect callers. CI pins the Terraform CLI to an exact version (`terraform-version` in `.github/workflows/terraform.yml`), and the module-validation workflow it calls is referenced by commit SHA and pins `hashicorp/setup-terraform` to a commit SHA.
+
+Following [HCSEC-2026-64](https://discuss.hashicorp.com/t/78844) (HashiCorp CI compromise, December 2026), do not upgrade the locked providers or the CI Terraform version until HashiCorp's investigation concludes, and check the bulletin before any upgrade. To update a lock file, run this in the repository root or the example directory:
+
+```bash
+terraform init -backend=false -upgrade
+terraform providers lock -platform=linux_amd64 -platform=linux_arm64 \
+  -platform=darwin_amd64 -platform=darwin_arm64
+```
+
+Dependabot is deliberately not configured for Terraform, and ignores `hashicorp/*` GitHub Actions while HCSEC-2026-64 is open.
+
 ## Terraform Example
 
 See [examples/greenfield](examples/greenfield) for a working example.
