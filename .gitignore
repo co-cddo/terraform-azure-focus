@@ -179,5 +179,7 @@ plan.ps1
 .devcontainer/.git-env
 .github/**/*.md
 .claude/**/*.md
+# Only the root module's lock file is committed; examples resolve providers fresh.
+examples/**/.terraform.lock.hcl
 .devcontainer/*.crt
 .devcontainer/.gh-token

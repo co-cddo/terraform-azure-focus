@@ -743,9 +743,11 @@ The container will build on first use and subsequent opens will be fast.
 
 This is a reusable module, so `terraform.tf` keeps version constraints rather than exact pins: the root module that calls it chooses the versions. Callers should pin providers to exact versions and commit their own `.terraform.lock.hcl`.
 
-The `.terraform.lock.hcl` files committed in the repository root and in each `examples/*` directory are only used by this repository's own CI. Terraform ignores lock files inside modules, so they don't affect callers. CI pins the Terraform CLI to an exact version (`terraform-version` in `.github/workflows/terraform.yml`), and the module-validation workflow it calls is referenced by commit SHA and pins `hashicorp/setup-terraform` to a commit SHA.
+The `.terraform.lock.hcl` committed in the repository root is only used by this repository's own CI. Terraform reads the lock file from the directory it runs in, so a lock file inside a module doesn't affect callers. The `examples/*` directories deliberately have no lock file, so CI validates the examples against the newest provider versions the module's constraints allow, which is what a caller without a lock file gets.
 
-Following [HCSEC-2026-64](https://discuss.hashicorp.com/t/78844) (HashiCorp CI compromise, December 2026), do not upgrade the locked providers or the CI Terraform version until HashiCorp's investigation concludes, and check the bulletin before any upgrade. To update a lock file, run this in the repository root or the example directory:
+CI pins the Terraform CLI to an exact version (`terraform-version` in `.github/workflows/terraform.yml`) and references the module-validation workflow by commit SHA. That workflow's format job pins `hashicorp/setup-terraform` to a commit SHA. Its other jobs install Terraform through appvia composite actions referenced at `@main`, which pin it by SHA today but can change.
+
+Following [HCSEC-2026-64](https://discuss.hashicorp.com/t/78844) (HashiCorp CI compromise, December 2026), do not upgrade the locked providers or the CI Terraform version until HashiCorp's investigation concludes, and check the bulletin before any upgrade. To update the lock file, run this in the repository root:
 
 ```bash
 terraform init -backend=false -upgrade
