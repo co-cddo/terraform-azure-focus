@@ -178,20 +178,23 @@ def cost_export_backfill_impl(start_date: datetime, force_overwrite: bool = Fals
   else:
     logger.info("Cost export backfill schedule lock exists. Skipping backfill schedule.")
 
-  # now having the schedule available, try running the backfills schedule
-  if not cost_export_backfill_run_lock_exists():
-    total_jobs_running = 0
-    for idx, account_id in Config.billing_account_mapping.items():
-      logger.info(f"Run backfill for Billing Account ({idx}): {account_id}")
-      total_jobs_running += run_cost_export_backfill(start_date=start_date, account_idx=int(idx), account_id=account_id, skip_existing=skip_existing, force_overwrite=force_overwrite)
+  if cost_export_backfill_schedule_lock_exists():
+    # now having the schedule available, try running the backfills schedule
+    if not cost_export_backfill_run_lock_exists():
+      total_jobs_running = 0
+      for idx, account_id in Config.billing_account_mapping.items():
+        logger.info(f"Run backfill for Billing Account ({idx}): {account_id}")
+        total_jobs_running += run_cost_export_backfill(start_date=start_date, account_idx=int(idx), account_id=account_id, skip_existing=skip_existing, force_overwrite=force_overwrite)
 
-    # only lock the run once every billing account has fully backfilled (zero jobs left to run
-    #  across the whole fleet). Creating it per-account lets a completed account lock out others
-    #  that still have months outstanding. Guard on there being at least one configured account
-    #  so an empty BILLING_ACCOUNT_MAPPING doesn't stamp the lock and permanently short-circuit
-    #  backfill once accounts are configured.
-    if Config.billing_account_mapping and total_jobs_running == 0:
-      cost_export_backfill_run_lock_create()
+      # only lock the run once every billing account has fully backfilled (zero jobs left to run
+      #  across the whole fleet). Creating it per-account lets a completed account lock out others
+      #  that still have months outstanding. Guard on there being at least one configured account
+      #  so an empty BILLING_ACCOUNT_MAPPING doesn't stamp the lock and permanently short-circuit
+      #  backfill once accounts are configured.
+      if Config.billing_account_mapping and total_jobs_running == 0:
+        cost_export_backfill_run_lock_create()
 
+    else:
+      logger.info("Cost export backfill run lock exists. Skipping backfill run.")
   else:
-    logger.info("Cost export backfill run lock exists. Skipping backfill run.")
+    logger.error("Cost export backfill schedule lock does not exist, so backfill run has been skipped. Please ensure the Function App user-assigned managed identity has the EnrollmentReader role assignment at the scope of the billing account(s). See: https://github.com/co-cddo/terraform-azure-focus#step-2---assign-enrollmentreader-to-the-function-identity for details.")
