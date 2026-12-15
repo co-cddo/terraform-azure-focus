@@ -33,9 +33,14 @@ data flow and component architecture for all three export types:
 
 ## Prerequisites
 
-- An existing virtual network with two subnets, one of which has a delegation
-  for `Microsoft.App.environments` (`function_app_subnet_id`). **Both subnets must be in
-  the same virtual network**.
+- An existing Virtual Network with two subnets:
+  - One for the Function App, which must have a [minimum supported subnet size of /27](https://learn.microsoft.com/en-us/azure/azure-functions/flex-consumption-how-to?tabs=azure-cli%2Cazure-cli-publish%2Cmanaged-cert&pivots=programming-language-csharp#subnet-sizing-and-requirements) and a delegation
+  for `Microsoft.App.environments` (`function_app_subnet_id`)
+  - Another for Private Endpoints (`subnet_id`). This can be smaller - /28 is sufficient
+
+> [!IMPORTANT]
+> Both subnets must be in the same virtual network.
+
 - [PowerShell 7 (`pwsh`)](https://learn.microsoft.com/en-us/powershell/scripting/install/installing-powershell)
   on the machine that runs `terraform apply`/`terraform destroy`. Note that all GitHub runner images include the current LTS release by default.
 - [Deployment privileges](#a-deployment-privileges), granted to the principal that runs
