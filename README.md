@@ -33,7 +33,7 @@ data flow and component architecture for all three export types:
 
 ## Prerequisites
 
-- An existing virtual network with two subnets:
+- An existing Virtual Network with two subnets:
   - One for the Function App, which must have a [minimum supported subnet size of /27](https://learn.microsoft.com/en-us/azure/azure-functions/flex-consumption-how-to?tabs=azure-cli%2Cazure-cli-publish%2Cmanaged-cert&pivots=programming-language-csharp#subnet-sizing-and-requirements) and a delegation
   for `Microsoft.App.environments` (`function_app_subnet_id`)
   - Another for Private Endpoints - this can be smaller (/28 is sufficient)
