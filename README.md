@@ -739,6 +739,24 @@ The container will build on first use and subsequent opens will be fast.
 
 - Docker Desktop
 
+## Terraform and provider versions
+
+This is a reusable module, so `terraform.tf` keeps version constraints rather than exact pins: the root module that calls it chooses the versions. Callers should pin providers to exact versions and commit their own `.terraform.lock.hcl`.
+
+The `.terraform.lock.hcl` committed in the repository root is only used by this repository's own CI. Terraform reads the lock file from the directory it runs in, so a lock file inside a module doesn't affect callers. The `examples/*` directories deliberately have no lock file, so CI validates the examples against the newest provider versions the module's constraints allow, which is what a caller without a lock file gets.
+
+CI pins the Terraform CLI to an exact version (`terraform-version` in `.github/workflows/terraform.yml`) and references the module-validation workflow by commit SHA. That workflow's format job pins `hashicorp/setup-terraform` to a commit SHA. Its other jobs install Terraform through appvia composite actions referenced at `@main`, which pin it by SHA today but can change.
+
+Following [HCSEC-2026-64](https://discuss.hashicorp.com/t/78844) (HashiCorp CI compromise, December 2026), do not upgrade the locked providers or the CI Terraform version until HashiCorp's investigation concludes, and check the bulletin before any upgrade. To update the lock file, run this in the repository root:
+
+```bash
+terraform init -backend=false -upgrade
+terraform providers lock -platform=linux_amd64 -platform=linux_arm64 \
+  -platform=darwin_amd64 -platform=darwin_arm64
+```
+
+Dependabot is deliberately not configured for Terraform, and ignores `hashicorp/*` GitHub Actions while HCSEC-2026-64 is open.
+
 ## Terraform Example
 
 See [examples/greenfield](examples/greenfield) for a working example.

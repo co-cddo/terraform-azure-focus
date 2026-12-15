@@ -5,17 +5,10 @@ updates:
     directory: /
     schedule:
       interval: weekly
-
-  - package-ecosystem: terraform
-    directories:
-      - /
-      - /examples/*
-    schedule:
-      interval: weekly
-    groups:
-      terraform-providers:
-        patterns: ["*"]
-        group-by: dependency-name
+    # HCSEC-2026-64 (HashiCorp CI compromise): no automated upgrades of
+    # HashiCorp software until their investigation concludes.
+    ignore:
+      - dependency-name: "hashicorp/*"
 
   - package-ecosystem: docker
     directory: /.devcontainer
