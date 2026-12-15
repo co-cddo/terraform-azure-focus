@@ -33,7 +33,7 @@ data flow and component architecture for all three export types:
 
 ## Prerequisites
 
-- An existing virtual network with two subnets, one of which has a delegation
+- An existing virtual network with two subnets, one of which must have a minimum supported subnet size of /27 and a delegation
   for `Microsoft.App.environments` (`function_app_subnet_id`). **Both subnets must be in
   the same virtual network**.
 - [PowerShell 7 (`pwsh`)](https://learn.microsoft.com/en-us/powershell/scripting/install/installing-powershell)
