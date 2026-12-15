@@ -336,7 +336,7 @@ provider "azurerm" {
 }
 
 module "cost_forwarding" {
-  source = "git::https://github.com/co-cddo/terraform-azure-focus?ref=0ea5860ee95c00717e908562a0ec5fe6fb6822cd" # v4.0.0
+  source = "git::https://github.com/co-cddo/terraform-azure-focus?ref=<release commit SHA>" # v<release version number>
 
   aws_s3_bucket_name                  = "<aws s3 bucket name>"
   aws_account_id                      = "<aws account id>"
