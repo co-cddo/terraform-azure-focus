@@ -6,7 +6,7 @@
 #
 # Do not edit requirements.txt by hand.
 azure-functions==1.24.0
-pyarrow==24.0.0
+pyarrow==26.0.1
 pandas==3.0.3
 azure-identity==1.25.3
 # boto3 is capped below 1.43 so botocore stays compatible with the aiobotocore
